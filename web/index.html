@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Sia RHP WebTransport</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+        }
+
+        input {
+            width: 500px;
+            padding: 8px;
+            font-family: monospace;
+        }
+
+        button {
+            padding: 8px 16px;
+            margin-left: 8px;
+            cursor: pointer;
+        }
+
+        #log {
+            background: #f0f0f0;
+            padding: 10px;
+            margin-top: 20px;
+            white-space: pre-wrap;
+        }
+
+        #settings {
+            background: #e8f4e8;
+            padding: 10px;
+            margin-top: 10px;
+            white-space: pre-wrap;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>Sia RHP WebTransport Client</h2>
+    <div>
+        <input type="text" id="url" placeholder="https://somehost.sia.host:9984/sia/rhp/v4"
+            value="https://somehost.sia.host:9984/sia/rhp/v4">
+        <button id="connect">Connect</button>
+    </div>
+    <pre id="log"></pre>
+    <pre id="settings"></pre>
+    <script type="module">
+        import init, { get_settings } from './pkg/rhp_web.js';
+
+        const log = (msg) => document.getElementById('log').textContent += msg + '\n';
+        const showSettings = (data) => {
+            const el = document.getElementById('settings');
+            el.style.display = 'block';
+            el.textContent = data;
+        };
+
+        await init();
+        log('WASM loaded');
+
+        document.getElementById('connect').onclick = async () => {
+            const url = document.getElementById('url').value.trim();
+            if (!url) {
+                log('Please enter a URL');
+                return;
+            }
+
+            document.getElementById('settings').style.display = 'none';
+            log('Connecting to ' + url + '...');
+
+            try {
+                const settings = await get_settings(url);
+                log('Settings received!');
+                showSettings(settings);
+            } catch (e) {
+                log('Error: ' + e);
+            }
+        };
+    </script>
+</body>
+
+</html>
